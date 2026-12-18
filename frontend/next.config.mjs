@@ -1,0 +1,16 @@
+/** @type {import('next').NextConfig} */
+const API_PROXY_TARGET = (process.env.API_PROXY_TARGET || "").replace(/\/$/, "");
+
+const nextConfig = {
+  reactStrictMode: true,
+  outputFileTracingRoot: process.cwd(),
+  distDir: process.env.BMC_FAST_DEMO === "1" ? ".next-demo" : ".next",
+  // Render's free API sleeps when idle and needs ~30-60 s to wake; don't cut proxied requests off at the 30 s default.
+  experimental: { cpus: 2, proxyTimeout: 120_000 },
+  // In hosted setups (e.g. Render) the browser calls /api/v1 on the web app's own domain and Next.js
+  // forwards it to the API. This keeps the SameSite=Strict session cookie first-party.
+  async rewrites() {
+    return API_PROXY_TARGET ? [{ source: "/api/v1/:path*", destination: `${API_PROXY_TARGET}/api/v1/:path*` }] : [];
+  },
+};
+export default nextConfig;

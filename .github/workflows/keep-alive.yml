@@ -1,0 +1,13 @@
+name: Check configured BMC service
+on: workflow_dispatch
+permissions: {}
+jobs:
+  ping:
+    if: vars.BMC_HEALTH_URL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check service health
+        env:
+          HEALTH_URL: ${{ vars.BMC_HEALTH_URL }}
+        run: curl -fsS --proto '=https' --max-time 120 --retry 2 -- "$HEALTH_URL"

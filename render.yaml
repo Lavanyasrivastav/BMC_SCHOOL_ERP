@@ -1,0 +1,36 @@
+# Render Blueprint - BMC Education as ONE web service (Next.js frontend + NestJS API in the same container).
+# The browser only talks to this service; Next.js forwards /api/v1 to the API on 127.0.0.1:4000 inside the container.
+# Database: Neon PostgreSQL (external). Paste its connection string as DATABASE_URL in the Render dashboard.
+# Configure CORS_ORIGINS with the deployed frontend origin.
+services:
+  - type: web
+    name: bmc-school-erp
+    runtime: node
+    plan: free
+    buildCommand: cd backend && npm ci --include=dev && npm run build && cd ../frontend && npm ci --include=dev && npm run build
+    startCommand: cd backend && (PORT=4000 HOST=127.0.0.1 node dist/main.js &) && cd ../frontend && npm start
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      # AI assistant: paste a key in the Render dashboard to switch it on. Empty = templates only.
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: AI_MODEL
+        value: claude-haiku-5-5
+      - key: AI_MONTHLY_CALL_LIMIT
+        value: "2000"
+      - key: AI_SCHEDULER
+        value: "true"
+      - key: CORS_ORIGINS
+        sync: false
+      - key: NEXT_PUBLIC_USE_MOCK
+        value: "false"
+      - key: API_PROXY_TARGET
+        value: http://127.0.0.1:4000
+      - key: KEEP_ALIVE_URL
+        sync: false
